@@ -53,9 +53,24 @@ class PanelService : Service() {
             root.addView(b)
         }
         root.setOnLongClickListener { startActivity(Intent(this,MainActivity::class.java).putExtra("panel_index",active).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); closePanel(); true }
-        root.setOnTouchListener(object:View.OnTouchListener {
-            var sx=0f
-            override fun onTouch(v:View,e:MotionEvent):Boolean { if(e.action==MotionEvent.ACTION_DOWN){sx=e.rawX;return true}; if(e.action==MotionEvent.ACTION_UP){val dx=e.rawX-sx;if(abs(dx)>50){active=(active+1)%PanelData.count(this@PanelService);closePanel();openPanel()} else if(e.rawX<resources.displayMetrics.widthPixels-240) closePanel();return true};return true }
+        root.setOnClickListener { closePanel() }
+        title.setOnTouchListener(object: View.OnTouchListener {
+            var sx = 0f
+            override fun onTouch(v: View, e: MotionEvent): Boolean {
+                when (e.action) {
+                    MotionEvent.ACTION_DOWN -> { sx = e.rawX; return true }
+                    MotionEvent.ACTION_UP -> {
+                        val dx = e.rawX - sx
+                        if (abs(dx) > 50) {
+                            active = (active + 1) % PanelData.count(this@PanelService)
+                            closePanel()
+                            openPanel()
+                        }
+                        return true
+                    }
+                }
+                return true
+            }
         })
         val p=lp(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY).apply { width=resources.displayMetrics.widthPixels*3/5; height=WindowManager.LayoutParams.WRAP_CONTENT; y=resources.displayMetrics.heightPixels/5; flags=WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN }
         panel=root; wm.addView(root,p)
